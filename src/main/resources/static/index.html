@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow — Project & Task Management</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Authentication Screen -->
+    <main id="auth-view" class="auth-shell">
+        <section class="auth-card">
+            <div class="auth-brand">
+                <div class="brand-badge">TF</div>
+                <div>
+                    <h1>TaskFlow</h1>
+                    <p>Project &amp; Task Management Workspace</p>
+                </div>
+            </div>
+
+            <div class="auth-tabs" role="tablist">
+                <button id="tab-login" class="auth-tab active" type="button" data-mode="login">Sign In</button>
+                <button id="tab-register" class="auth-tab" type="button" data-mode="register">Create Account</button>
+            </div>
+
+            <div id="auth-error" class="alert-error hidden" role="alert"></div>
+
+            <form id="auth-form" class="auth-form" novalidate>
+                <div id="register-name-group" class="form-group hidden">
+                    <label for="auth-name">Full Name</label>
+                    <input id="auth-name" type="text" placeholder="e.g. Nitin Sharma" autocomplete="name">
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-email">Email Address</label>
+                    <input id="auth-email" type="email" placeholder="you@example.com" required autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-password">Password</label>
+                    <input id="auth-password" type="password" placeholder="At least 6 characters" required autocomplete="current-password">
+                </div>
+
+                <button id="auth-submit-btn" class="btn btn-primary btn-full" type="submit">Sign In</button>
+            </form>
+
+            <p class="auth-footer-note">
+                Powered by Spring Boot, JWT &amp; JPA &middot;
+                <a href="/swagger-ui.html" target="_blank" rel="noopener">API Docs</a>
+            </p>
+        </section>
+    </main>
+
+    <!-- Main Dashboard Screen -->
+    <div id="app-view" class="app-shell hidden">
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="brand-badge small">TF</div>
+                <div>
+                    <span class="topbar-title">TaskFlow</span>
+                    <span class="topbar-subtitle">Project &amp; Task Workspace</span>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <a class="topbar-link" href="/swagger-ui.html" target="_blank" rel="noopener">API Docs</a>
+                <div class="user-pill">
+                    <span id="user-avatar" class="user-avatar">U</span>
+                    <div class="user-meta">
+                        <strong id="user-name">User</strong>
+                        <small id="user-id-badge">ID #1</small>
+                    </div>
+                </div>
+                <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">Logout</button>
+            </div>
+        </header>
+
+        <div class="workspace">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <button id="nav-assigned-btn" class="sidebar-nav-item" type="button">
+                        <span>Assigned to Me</span>
+                        <span id="assigned-count-badge" class="pill-count">0</span>
+                    </button>
+                </div>
+
+                <div class="sidebar-header">
+                    <h2>My Projects</h2>
+                    <button id="new-project-btn" class="btn btn-primary btn-xs" type="button">+ New</button>
+                </div>
+
+                <div id="projects-list" class="projects-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content">
+                <!-- Stats Strip -->
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Total Projects</span>
+                        <strong id="stat-projects" class="stat-value">0</strong>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">To Do</span>
+                        <strong id="stat-todo" class="stat-value todo">0</strong>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">In Progress</span>
+                        <strong id="stat-progress" class="stat-value progress">0</strong>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Completed</span>
+                        <strong id="stat-done" class="stat-value done">0</strong>
+                    </div>
+                </section>
+
+                <!-- Empty State (when no project exists) -->
+                <section id="empty-project-state" class="empty-state hidden">
+                    <h3>No projects yet</h3>
+                    <p>Create your first project to start organizing tasks, priorities, and deadlines.</p>
+                    <button id="empty-create-project-btn" class="btn btn-primary" type="button">+ Create First Project</button>
+                </section>
+
+                <!-- Active Project / Assigned View -->
+                <section id="board-section" class="board-section hidden">
+                    <div class="board-header">
+                        <div>
+                            <h2 id="board-title">Project Name</h2>
+                            <p id="board-description" class="board-description"></p>
+                        </div>
+                        <div class="board-actions">
+                            <button id="edit-project-btn" class="btn btn-ghost btn-sm" type="button">Edit Project</button>
+                            <button id="delete-project-btn" class="btn btn-danger-outline btn-sm" type="button">Delete</button>
+                            <button id="new-task-btn" class="btn btn-primary btn-sm" type="button">+ New Task</button>
+                        </div>
+                    </div>
+
+                    <div id="filter-bar" class="filter-bar">
+                        <div class="filter-group">
+                            <label for="filter-status">Status</label>
+                            <select id="filter-status">
+                                <option value="">All Statuses</option>
+                                <option value="TODO">To Do</option>
+                                <option value="IN_PROGRESS">In Progress</option>
+                                <option value="DONE">Done</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filter-priority">Priority</label>
+                            <select id="filter-priority">
+                                <option value="">All Priorities</option>
+                                <option value="HIGH">High</option>
+                                <option value="MEDIUM">Medium</option>
+                                <option value="LOW">Low</option>
+                            </select>
+                        </div>
+                        <button id="clear-filters-btn" class="btn btn-ghost btn-sm" type="button">Reset Filters</button>
+                    </div>
+
+                    <div id="tasks-container" class="tasks-grid">
+                        <!-- Task cards injected here -->
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Project Modal -->
+    <div id="project-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="project-modal-title">New Project</h3>
+                <button class="modal-close" type="button" data-close-modal="project-modal">&times;</button>
+            </div>
+            <div id="project-modal-error" class="alert-error hidden"></div>
+            <form id="project-form" novalidate>
+                <div class="form-group">
+                    <label for="project-name-input">Project Name *</label>
+                    <input id="project-name-input" type="text" maxlength="150" placeholder="e.g. College Mini Project" required>
+                </div>
+                <div class="form-group">
+                    <label for="project-desc-input">Description</label>
+                    <textarea id="project-desc-input" rows="3" maxlength="1000" placeholder="What is this project about?"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-ghost" type="button" data-close-modal="project-modal">Cancel</button>
+                    <button id="project-save-btn" class="btn btn-primary" type="submit">Save Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div id="task-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="task-modal-title">New Task</h3>
+                <button class="modal-close" type="button" data-close-modal="task-modal">&times;</button>
+            </div>
+            <div id="task-modal-error" class="alert-error hidden"></div>
+            <form id="task-form" novalidate>
+                <div class="form-group">
+                    <label for="task-title-input">Task Title *</label>
+                    <input id="task-title-input" type="text" maxlength="200" placeholder="e.g. Design ER diagram" required>
+                </div>
+                <div class="form-group">
+                    <label for="task-desc-input">Description</label>
+                    <textarea id="task-desc-input" rows="3" maxlength="2000" placeholder="Optional details or acceptance criteria"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-status-input">Status</label>
+                        <select id="task-status-input">
+                            <option value="TODO">To Do</option>
+                            <option value="IN_PROGRESS">In Progress</option>
+                            <option value="DONE">Done</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-priority-input">Priority</label>
+                        <select id="task-priority-input">
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM" selected>Medium</option>
+                            <option value="HIGH">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-due-input">Due Date</label>
+                        <input id="task-due-input" type="date">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-assignee-input">Assignee User ID (Optional)</label>
+                        <input id="task-assignee-input" type="number" min="1" placeholder="e.g. 1">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-ghost" type="button" data-close-modal="task-modal">Cancel</button>
+                    <button id="task-save-btn" class="btn btn-primary" type="submit">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
