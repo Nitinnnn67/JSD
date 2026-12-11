@@ -1,6 +1,6 @@
 # TaskFlow API
 
-A Java 17 + Spring Boot 3.3.5 + Maven REST API for **Project & Task Management** with stateless JWT authentication, Spring Data JPA, Jakarta Bean Validation, Swagger/OpenAPI UI, H2 (zero-setup default), MySQL profile support, JUnit/MockMvc integration tests, and a ready-to-import Postman collection.
+A Java 17 + Spring Boot 3.3.5 + Maven web application and REST API for **Project & Task Management** with a built-in web UI, stateless JWT authentication, Spring Data JPA, Jakarta Bean Validation, H2 (zero-setup default), MySQL profile support, JUnit/MockMvc integration tests, and a ready-to-import Postman collection.
 
 ## Tech Stack
 
@@ -8,7 +8,7 @@ A Java 17 + Spring Boot 3.3.5 + Maven REST API for **Project & Task Management**
 - **Framework**: Spring Boot 3.3.5 (Web, Validation, Data JPA, Security)
 - **Authentication**: Stateless JWT (`io.jsonwebtoken:jjwt` 0.12.6) + BCrypt password hashing
 - **Database**: H2 in-memory (default) & MySQL (`mysql` Spring profile)
-- **API Docs**: Springdoc OpenAPI / Swagger UI (`2.6.0`)
+- **Frontend**: HTML5, CSS3, Vanilla JavaScript (`src/main/resources/static/`)
 - **Build & Test**: Maven, JUnit 5, Spring MockMvc, Spring Security Test
 
 ## Project Structure
@@ -22,7 +22,6 @@ A Java 17 + Spring Boot 3.3.5 + Maven REST API for **Project & Task Management**
     ├── main/
     │   ├── java/com/jwd/taskflow/
     │   │   ├── TaskFlowApplication.java
-    │   │   ├── config/OpenApiConfig.java
     │   │   ├── controller/
     │   │   │   ├── AuthController.java
     │   │   │   ├── ProjectController.java
@@ -51,7 +50,6 @@ mvn spring-boot:run
 The server starts on `http://localhost:8080`.
 
 - **Web App (Frontend UI)**: `http://localhost:8080/`
-- **Swagger UI**: `http://localhost:8080/swagger-ui.html`
 - **H2 Console**: `http://localhost:8080/h2-console`
   - JDBC URL: `jdbc:h2:mem:taskflowdb`
   - Username: `sa`

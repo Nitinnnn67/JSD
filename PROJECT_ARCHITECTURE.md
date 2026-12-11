@@ -1,6 +1,6 @@
 # TaskFlow — Complete Project Architecture & Folder Guide
 
-**TaskFlow** is a full-stack **Project & Task Management** web application built with **Java (Spring Boot 3.3.5 + Maven)**, **Spring Data JPA**, **Stateless JWT Authentication**, **H2 / MySQL**, **Swagger / OpenAPI**, **Postman**, and a **vanilla HTML/CSS/JavaScript frontend**.
+**TaskFlow** is a full-stack **Project & Task Management** web application built with **Java (Spring Boot 3.3.5 + Maven)**, **Spring Data JPA**, **Stateless JWT Authentication**, **H2 / MySQL**, **Postman**, and a **vanilla HTML/CSS/JavaScript frontend**.
 
 ---
 
@@ -10,7 +10,7 @@ TaskFlow follows a standard **Spring Boot Layered Architecture** where every lay
 
 ```mermaid
 flowchart LR
-    Client["Browser UI (index.html + app.js) / Postman / Swagger UI"] --> Filter["JwtAuthenticationFilter"]
+    Client["Browser UI (index.html + app.js) / Postman"] --> Filter["JwtAuthenticationFilter"]
     Filter --> Security["SecurityConfig (Stateless Rules & 401 EntryPoint)"]
     Security --> Controller["Controller Layer (@RestController)"]
     Controller --> Service["Service Layer (@Service + Business & Ownership Rules)"]
@@ -23,7 +23,7 @@ flowchart LR
 
 1. **Client (`http://localhost:8080/`)** or **Postman** sends an HTTP request with `Authorization: Bearer <JWT_TOKEN>`.
 2. **`JwtAuthenticationFilter`** intercepts the request once per request, extracts and validates the JWT using `JwtService`, loads user authorities via `CustomUserDetailsService`, and sets the user in Spring Security's `SecurityContextHolder`.
-3. **`SecurityConfig`** checks whether the route is public (`/`, `/index.html`, `/css/**`, `/js/**`, `/api/auth/register`, `/api/auth/login`, `/swagger-ui/**`, `/h2-console/**`) or requires authentication. Unauthenticated protected requests return a JSON `401 Unauthorized` response.
+3. **`SecurityConfig`** checks whether the route is public (`/`, `/index.html`, `/css/**`, `/js/**`, `/api/auth/register`, `/api/auth/login`, `/h2-console/**`) or requires authentication. Unauthenticated protected requests return a JSON `401 Unauthorized` response.
 4. **`Controller`** validates the JSON payload (`@Valid` + Jakarta Validation annotations on DTO records), reads the current user's email from `Authentication.getName()`, and delegates to the **Service**.
 5. **`Service`** enforces business logic and ownership/access checks (e.g., only a project owner can modify a project; only a project owner or task assignee can view/update a task), then calls the **Repository**.
 6. **`Repository`** uses **Spring Data JPA / Hibernate** to execute SQL against **H2** (default) or **MySQL** (`mysql` profile).
@@ -37,8 +37,8 @@ flowchart LR
 
 | File / Folder | Purpose |
 | --- | --- |
-| `pom.xml` | Maven configuration (`com.jwd:taskflow-api:1.0.0`, `java.version=17`, Spring Boot Parent `3.3.5`). Declares dependencies: `spring-boot-starter-web`, `spring-boot-starter-validation`, `spring-boot-starter-data-jpa`, `spring-boot-starter-security`, `jjwt` (`0.12.6`), `h2`, `mysql-connector-j`, `springdoc-openapi-starter-webmvc-ui` (`2.6.0`), and test starters. |
-| `README.md` | Quick-start guide for running the app with H2/MySQL, Swagger UI, Postman, and `mvn test`. |
+| `pom.xml` | Maven configuration (`com.jwd:taskflow-api:1.0.0`, `java.version=17`, Spring Boot Parent `3.3.5`). Declares dependencies: `spring-boot-starter-web`, `spring-boot-starter-validation`, `spring-boot-starter-data-jpa`, `spring-boot-starter-security`, `jjwt` (`0.12.6`), `h2`, `mysql-connector-j`, and test starters. |
+| `README.md` | Quick-start guide for running the app with H2/MySQL, Frontend UI, Postman, and `mvn test`. |
 | `PROJECT_ARCHITECTURE.md` | This complete architecture, folder, and viva/manual-build reference document. |
 | `postman/` | Ready-to-import Postman collection and local environment files. |
 | `src/main/java/com/jwd/taskflow/` | All Java backend source packages. |
@@ -58,9 +58,6 @@ flowchart LR
 
 #### Application Entry Point
 - `TaskFlowApplication.java`: Contains `@SpringBootApplication` and `main(String[] args)` to bootstrap Spring Boot and start the embedded Tomcat server on port `8080`.
-
-#### `config/` — OpenAPI / Swagger Configuration
-- `config/OpenApiConfig.java`: Configures Swagger metadata (`TaskFlow REST API`, version `1.0.0`) and registers the global `bearerAuth` HTTP Bearer JWT security scheme so you can authorize inside Swagger UI.
 
 #### `entity/` — Database Models & Enums (JPA)
 - `entity/User.java`: Maps to the `users` table (`id`, `name`, unique `email`, BCrypt-hashed `password`, `role`, `createdAt`, `updatedAt`). Uses `@PrePersist` and `@PreUpdate` lifecycle hooks for timestamps.
@@ -114,7 +111,7 @@ Separates external JSON API contracts from internal JPA entities so sensitive fi
 
 ### `src/main/resources/` — Configuration & Frontend Website
 
-- `application.properties`: Default configuration (`server.port=8080`, `spring.application.name=taskflow-api`, H2 in-memory JDBC URL `jdbc:h2:mem:taskflowdb`, H2 console at `/h2-console`, Hibernate `ddl-auto=update`, `open-in-view=false`, JWT defaults, Swagger UI at `/swagger-ui.html`).
+- `application.properties`: Default configuration (`server.port=8080`, `spring.application.name=taskflow-api`, H2 in-memory JDBC URL `jdbc:h2:mem:taskflowdb`, H2 console at `/h2-console`, Hibernate `ddl-auto=update`, `open-in-view=false`, and JWT defaults).
 - `application-mysql.properties`: Optional `mysql` profile (`jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:taskflow_db}...`, disables H2 console).
 - `static/index.html`: Single-page web UI structure containing the Sign In / Create Account view, Topbar, Projects Sidebar, Stats Strip, Filter Bar, Task Cards Grid, and Create/Edit Modals for Projects and Tasks.
 - `static/css/styles.css`: Responsive layout, CSS variables, badges for priority (`HIGH`/`MEDIUM`/`LOW`), cards, modals, and toast styling.
@@ -204,7 +201,7 @@ erDiagram
 
 ## 5. How to Build This Manually from Scratch (Step-by-Step)
 
-1. **Initialize Maven Project**: Generate a Spring Boot 3.x Maven project (Java 17+) with `Web`, `Validation`, `Data JPA`, `Security`, `H2`, and `MySQL Driver`, then add `jjwt` and `springdoc-openapi` to `pom.xml`.
+1. **Initialize Maven Project**: Generate a Spring Boot 3.x Maven project (Java 17+) with `Web`, `Validation`, `Data JPA`, `Security`, `H2`, and `MySQL Driver`, then add `jjwt` to `pom.xml`.
 2. **Configure `application.properties`**: Set server port, H2 datasource, `spring.jpa.hibernate.ddl-auto=update`, and JWT secret/expiration.
 3. **Create Entities & Repositories**: Build enums (`Role`, `TaskStatus`, `TaskPriority`), JPA entities (`User`, `Project`, `Task`), and `JpaRepository` interfaces.
 4. **Add DTOs & Global Exception Handling**: Write validated Java `record` DTOs for input/output, custom exceptions (`403`, `404`, `409`), and `@RestControllerAdvice` (`GlobalExceptionHandler`).
@@ -225,7 +222,6 @@ mvn spring-boot:run
 
 Access URLs once running:
 - **Main Website (Frontend UI)**: `http://localhost:8080/`
-- **Swagger UI (API Explorer)**: `http://localhost:8080/swagger-ui.html`
 - **H2 Database Console**: `http://localhost:8080/h2-console`
 
 Run the automated test suite:

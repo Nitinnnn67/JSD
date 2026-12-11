@@ -6,8 +6,6 @@ import com.jwd.taskflow.dto.TaskStatusUpdateRequest;
 import com.jwd.taskflow.entity.TaskPriority;
 import com.jwd.taskflow.entity.TaskStatus;
 import com.jwd.taskflow.service.TaskService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -26,7 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api")
-@Tag(name = "Tasks", description = "Create, filter, update, assign, and track tasks")
 public class TaskController {
 
     private final TaskService taskService;
@@ -36,7 +33,6 @@ public class TaskController {
     }
 
     @PostMapping("/projects/{projectId}/tasks")
-    @Operation(summary = "Create a new task inside a project")
     public ResponseEntity<TaskResponse> createTask(
             @PathVariable Long projectId,
             @Valid @RequestBody TaskRequest request,
@@ -47,7 +43,6 @@ public class TaskController {
     }
 
     @GetMapping("/projects/{projectId}/tasks")
-    @Operation(summary = "List tasks in a project with optional status and priority filters")
     public ResponseEntity<List<TaskResponse>> listProjectTasks(
             @PathVariable Long projectId,
             @RequestParam(required = false) TaskStatus status,
@@ -58,13 +53,11 @@ public class TaskController {
     }
 
     @GetMapping("/tasks/assigned")
-    @Operation(summary = "List tasks assigned to the current user")
     public ResponseEntity<List<TaskResponse>> listAssignedTasks(Authentication authentication) {
         return ResponseEntity.ok(taskService.listAssignedTasks(authentication.getName()));
     }
 
     @GetMapping("/tasks/{taskId}")
-    @Operation(summary = "Get details of a specific task")
     public ResponseEntity<TaskResponse> getTask(
             @PathVariable Long taskId,
             Authentication authentication
@@ -73,7 +66,6 @@ public class TaskController {
     }
 
     @PutMapping("/tasks/{taskId}")
-    @Operation(summary = "Update a task")
     public ResponseEntity<TaskResponse> updateTask(
             @PathVariable Long taskId,
             @Valid @RequestBody TaskRequest request,
@@ -83,7 +75,6 @@ public class TaskController {
     }
 
     @PatchMapping("/tasks/{taskId}/status")
-    @Operation(summary = "Update only the status of a task")
     public ResponseEntity<TaskResponse> updateTaskStatus(
             @PathVariable Long taskId,
             @Valid @RequestBody TaskStatusUpdateRequest request,
@@ -93,7 +84,6 @@ public class TaskController {
     }
 
     @DeleteMapping("/tasks/{taskId}")
-    @Operation(summary = "Delete a task")
     public ResponseEntity<Void> deleteTask(
             @PathVariable Long taskId,
             Authentication authentication

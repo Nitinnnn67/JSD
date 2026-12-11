@@ -3,8 +3,6 @@ package com.jwd.taskflow.controller;
 import com.jwd.taskflow.dto.ProjectRequest;
 import com.jwd.taskflow.dto.ProjectResponse;
 import com.jwd.taskflow.service.ProjectService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -21,7 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/projects")
-@Tag(name = "Projects", description = "Create, view, update, and delete user projects")
 public class ProjectController {
 
     private final ProjectService projectService;
@@ -31,7 +28,6 @@ public class ProjectController {
     }
 
     @PostMapping
-    @Operation(summary = "Create a new project")
     public ResponseEntity<ProjectResponse> createProject(
             @Valid @RequestBody ProjectRequest request,
             Authentication authentication
@@ -41,13 +37,11 @@ public class ProjectController {
     }
 
     @GetMapping
-    @Operation(summary = "List all projects owned by the current user")
     public ResponseEntity<List<ProjectResponse>> listProjects(Authentication authentication) {
         return ResponseEntity.ok(projectService.listUserProjects(authentication.getName()));
     }
 
     @GetMapping("/{projectId}")
-    @Operation(summary = "Get details of a specific project")
     public ResponseEntity<ProjectResponse> getProject(
             @PathVariable Long projectId,
             Authentication authentication
@@ -56,7 +50,6 @@ public class ProjectController {
     }
 
     @PutMapping("/{projectId}")
-    @Operation(summary = "Update an existing project")
     public ResponseEntity<ProjectResponse> updateProject(
             @PathVariable Long projectId,
             @Valid @RequestBody ProjectRequest request,
@@ -66,7 +59,6 @@ public class ProjectController {
     }
 
     @DeleteMapping("/{projectId}")
-    @Operation(summary = "Delete a project and all its tasks")
     public ResponseEntity<Void> deleteProject(
             @PathVariable Long projectId,
             Authentication authentication

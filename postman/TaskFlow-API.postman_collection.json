@@ -259,7 +259,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Backend API Modernization v2\",\n  \"description\": \"Updated scope with OpenAPI docs and Postman suite\"\n}"
+              "raw": "{\n  \"name\": \"Backend API Modernization v2\",\n  \"description\": \"Updated scope with web UI and Postman suite\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/projects/{{projectId}}",
@@ -324,7 +324,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Configure JWT filter and Swagger\",\n  \"description\": \"Verify bearer token authentication on protected routes\",\n  \"status\": \"TODO\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2026-12-31\",\n  \"assigneeId\": {{userId}}\n}"
+              "raw": "{\n  \"title\": \"Configure JWT filter and security rules\",\n  \"description\": \"Verify bearer token authentication on protected routes\",\n  \"status\": \"TODO\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2026-12-31\",\n  \"assigneeId\": {{userId}}\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/projects/{{projectId}}/tasks",
@@ -440,7 +440,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Configure JWT filter and OpenAPI docs\",\n  \"description\": \"Updated task details and priority\",\n  \"status\": \"IN_PROGRESS\",\n  \"priority\": \"MEDIUM\",\n  \"dueDate\": \"2026-12-31\",\n  \"assigneeId\": {{userId}}\n}"
+              "raw": "{\n  \"title\": \"Configure JWT filter and dashboard UI\",\n  \"description\": \"Updated task details and priority\",\n  \"status\": \"IN_PROGRESS\",\n  \"priority\": \"MEDIUM\",\n  \"dueDate\": \"2026-12-31\",\n  \"assigneeId\": {{userId}}\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
